@@ -15,7 +15,9 @@ export type CombinationSort =
   | "id-asc"
   | "id-desc"
   | "color-count-asc"
-  | "color-count-desc";
+  | "color-count-desc"
+  | "color-usage-desc"
+  | "color-usage-asc";
 
 // Search colors by name, slug, HEX, RGB, or CMYK.
 export function searchColors(query: string): ColorRecord[] {
@@ -94,12 +96,20 @@ export function filterCombinations(
   });
 }
 
+
 // Sort combinations without mutating the original dataset.
 export function sortCombinations(
   items: ColorCombination[],
   sortBy: CombinationSort = "id-asc"
 ): ColorCombination[] {
   return [...items].sort((a, b) => {
+    // Total usage frequency of all colors in a combination.
+    const getUsageScore = (combination: ColorCombination) =>
+      combination.colors.reduce(
+        (total, color) => total + color.use_count,
+        0
+      );
+
     switch (sortBy) {
       case "id-desc":
         return b.id - a.id;
@@ -116,9 +126,22 @@ export function sortCombinations(
           a.id - b.id
         );
 
+      case "color-usage-desc":
+        return (
+          getUsageScore(b) - getUsageScore(a) ||
+          a.id - b.id
+        );
+
+      case "color-usage-asc":
+        return (
+          getUsageScore(a) - getUsageScore(b) ||
+          a.id - b.id
+        );
+
       case "id-asc":
       default:
         return a.id - b.id;
     }
   });
 }
+

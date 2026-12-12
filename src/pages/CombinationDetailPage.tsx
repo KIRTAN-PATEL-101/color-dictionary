@@ -1,15 +1,19 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   Check,
   Copy,
+  Heart,
   Palette,
 } from "lucide-react";
 
+import { recordRecentlyViewed } from "../lib/recently-viewed";
 import AppShell from "../components/layout/AppShell";
 import { getCombinationById } from "../lib/dictionary";
+import { useFavorites } from "../hooks/useFavorites";
+import CollectionPicker from "../components/collections/CollectionPicker";
 
 export default function CombinationDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -21,6 +25,18 @@ export default function CombinationDetailPage() {
     Number.isInteger(combinationId) && combinationId > 0
       ? getCombinationById(combinationId)
       : undefined;
+   
+   useEffect(() => {
+  if (combination) {
+    void recordRecentlyViewed(combination.id);
+  }
+}, [combination?.id]);
+
+  const { isFavorite, toggleFavorite } = useFavorites();
+
+  const favorite = combination
+    ? isFavorite(combination.id)
+    : false;
 
   async function copyText(value: string, label: string) {
     try {
@@ -91,9 +107,33 @@ export default function CombinationDetailPage() {
             </p>
           </div>
 
-          <span className="rounded-full border border-[var(--color-border)] px-3 py-1.5 text-xs text-[var(--color-muted)]">
-            No. {combination.id} / 348
-          </span>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => void toggleFavorite(combination.id)}
+              aria-pressed={favorite}
+              aria-label={
+                favorite
+                  ? "Remove from favorites"
+                  : "Add to favorites"
+              }
+              className={`inline-flex items-center gap-2 rounded-md border px-3 py-2 text-xs transition-colors ${
+                favorite
+                  ? "border-[var(--color-accent)] bg-[var(--color-accent)] text-white"
+                  : "border-[var(--color-border)] text-[var(--color-muted)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+              }`}
+            >
+              <Heart
+                size={15}
+                fill={favorite ? "currentColor" : "none"}
+              />
+              {favorite ? "Favorited" : "Add to favorites"}
+            </button>
+
+            <span className="rounded-full border border-[var(--color-border)] px-3 py-1.5 text-xs text-[var(--color-muted)]">
+              No. {combination.id} / 348
+            </span>
+          </div>
         </div>
       </div>
 
@@ -132,6 +172,11 @@ export default function CombinationDetailPage() {
           </button>
         </div>
       </section>
+
+      {/* Collection management */}
+      <div className="mb-8">
+         <CollectionPicker combinationId={combination.id} />
+      </div>
 
       {/* Individual color information */}
       <section>

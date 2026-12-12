@@ -5,6 +5,8 @@ import {
   Heart,
   Layers,
   Settings,
+  Clock3,
+  Bookmark,
 } from "lucide-react";
 
 import { NavLink } from "react-router-dom";
@@ -14,7 +16,13 @@ const navigation = [
   { label: "Colors", path: "/colors", icon: Palette },
   { label: "Color Studio", path: "/studio", icon: Palette },
   { label: "Favorites", path: "/favorites", icon: Heart },
+  { label: "Recently Viewed", path: "/recently-viewed", icon: Clock3},
   { label: "Collections", path: "/collections", icon: Layers },
+  {
+  label: "Saved Colors",
+  path: "/saved-colors",
+  icon: Bookmark,
+},
 ];
 
 export default function Sidebar() {

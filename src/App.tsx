@@ -10,6 +10,13 @@ import DictionaryPage from "./pages/DictionaryPage";
 import CombinationDetailPage from "./pages/CombinationDetailPage";
 import ColorsPage from "./pages/ColorsPage";
 import ColorDetailPage from "./pages/ColorDetailPage";
+import SearchPage from "./pages/SearchPage";
+import FavoritesPage from "./pages/FavoritesPage";
+import CollectionsPage from "./pages/CollectionsPage";
+import CollectionDetailPage from "./pages/CollectionDetailPage";
+import RecentlyViewedPage from "./pages/RecentlyViewedPage";
+import SavedColorsPage from "./pages/SavedColorsPage";
+import StudioPage from "./pages/StudioPage";
 
 function App() {
   return (
@@ -39,6 +46,23 @@ function App() {
           path="/colors/:slug"
           element={<ColorDetailPage />}
         />
+
+        <Route path="/search" element={<SearchPage />} />
+
+        <Route path="/favorites" element={<FavoritesPage />} />
+
+        <Route path="/collections" element={<CollectionsPage />} />
+
+        <Route
+          path="/collections/:id"
+          element={<CollectionDetailPage />}
+        />
+
+        <Route path="/recently-viewed" element={<RecentlyViewedPage />} />
+
+        <Route path="/saved-colors" element={<SavedColorsPage />} />
+
+        <Route path="/studio" element={<StudioPage />} />
 
         <Route
           path="*"

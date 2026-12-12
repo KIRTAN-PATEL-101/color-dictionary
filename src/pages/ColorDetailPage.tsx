@@ -5,10 +5,12 @@ import {
   ArrowLeft,
   Check,
   Copy,
+  Heart,
   Palette,
 } from "lucide-react";
 
 import AppShell from "../components/layout/AppShell";
+import { useSavedColors } from "../hooks/useSavedColors";
 import {
   getColorBySlug,
   getCombinationsForColor,
@@ -19,7 +21,10 @@ export default function ColorDetailPage() {
   const navigate = useNavigate();
   const [copiedValue, setCopiedValue] = useState("");
 
+  const { isSaved, toggleSavedColor } = useSavedColors();
+
   const color = slug ? getColorBySlug(slug) : undefined;
+  const saved = color ? isSaved(color.slug) : false;
 
   const relatedCombinations = color
     ? getCombinationsForColor(color.slug)
@@ -115,20 +120,39 @@ export default function ColorDetailPage() {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() =>
-              copyText(color.hex.toUpperCase(), "preview-hex")
-            }
-            className="inline-flex items-center gap-2 rounded-md border border-[var(--color-border)] px-3 py-2 text-xs hover:bg-[var(--color-paper-dark)]"
-          >
-            {copiedValue === "preview-hex" ? (
-              <Check size={14} />
-            ) : (
-              <Copy size={14} />
-            )}
-            {copiedValue === "preview-hex" ? "Copied!" : "Copy HEX"}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void toggleSavedColor(color.slug)}
+              aria-pressed={saved}
+              className={`inline-flex items-center gap-2 rounded-md border px-3 py-2 text-xs transition-colors ${
+                saved
+                  ? "border-[var(--color-accent)] text-[var(--color-accent)]"
+                  : "border-[var(--color-border)] hover:bg-[var(--color-paper-dark)]"
+              }`}
+            >
+              <Heart
+                size={14}
+                fill={saved ? "currentColor" : "none"}
+              />
+              {saved ? "Saved" : "Save color"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                copyText(color.hex.toUpperCase(), "preview-hex")
+              }
+              className="inline-flex items-center gap-2 rounded-md border border-[var(--color-border)] px-3 py-2 text-xs hover:bg-[var(--color-paper-dark)]"
+            >
+              {copiedValue === "preview-hex" ? (
+                <Check size={14} />
+              ) : (
+                <Copy size={14} />
+              )}
+              {copiedValue === "preview-hex" ? "Copied!" : "Copy HEX"}
+            </button>
+          </div>
         </div>
       </section>
 
